@@ -1,0 +1,55 @@
+name: Publish
+
+# The tag set by the push publishes its version on npm
+on:
+    push:
+        tags: ['v*']
+
+permissions:
+    contents: read
+
+jobs:
+    npm:
+        runs-on: ubuntu-latest
+        timeout-minutes: 120
+
+        # id-token proves to npm which repository publishes (trusted publishing), so no npm token is kept anywhere
+        permissions:
+            actions: read
+            contents: read
+            id-token: write
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            # Node 24 brings the npm that trusted publishing asks for
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  registry-url: https://registry.npmjs.org
+                  package-manager-cache: false
+
+            - name: Tag and package.json agree
+              run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+
+            # The CI of main tests this very commit: its result is waited for instead of testing twice
+            - name: CI green on this commit
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  while true; do
+                      result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"') || result=''
+                      echo "CI: $result"
+                      case "$result" in
+                          'completed success') exit 0 ;;
+                          completed*) exit 1 ;;
+                      esac
+                      sleep 30
+                  done
+
+            - name: Dependencies
+              run: npm ci
+
+            # A version already on npm is left as it is, so the job can be run again
+            - name: Publication
+              run: npm view "$(node -p "const p = require('./package.json'); p.name + '@' + p.version")" version || npm publish

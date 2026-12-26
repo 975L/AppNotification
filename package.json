@@ -1,6 +1,6 @@
 {
   "name": "@c975l/app-notification",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Notifications of the c975L mobile apps (Expo / React Native): what a site publishes told by the phone itself, once the user asks for it, or sent by the site.",
   "keywords": [
     "expo",

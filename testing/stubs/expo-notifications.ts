@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 // The phone's notifications as a test sets them: the permission, the answer to its request, the Expo token, the notification tapped before the app started and those the app showed
 export const notifications = {
   granted: false,

@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { BackgroundTaskResult, registerTaskAsync, unregisterTaskAsync } from "expo-background-task";
 import { scheduleNotificationAsync } from "expo-notifications";
 import { defineTask, isTaskRegisteredAsync } from "expo-task-manager";
@@ -54,7 +62,7 @@ function parseKnown(kept: string | null): Known {
   }
 }
 
-// The new contents of a site, found by the phone itself: about once a day it reads what the site publishes and tells what it did not know. Nothing is sent about the phone nor its user. Off until the user turns it on. Created at the top level of a module the entry file of the app imports, as the phone runs it without any screen
+// Checks the site about once a day for new content, sending nothing, off by default, created at module top level to run headless
 export function createNews<T extends NewsItem>(options: Options<T>) {
   const { name, load, list = () => "all", announce, channel, storage, interval = 24 * 60 } = options;
   const key = `news-${name}`;

@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 import { addPushTokenListener, type DevicePushToken, getExpoPushTokenAsync } from "expo-notifications";
 
 import { askPermission, type Channel, isAllowed } from "./permission.ts";
@@ -23,7 +31,7 @@ export function createPush({ projectId, channel, canSend = () => Promise.resolve
   // The token handed to the site, kept to take that one back
   let handed: string | null = null;
 
-  // The phone's token, the same whether notifications are allowed or not, or null when it cannot be had (Expo Go, no network); made from the device token when one is given, since asking the phone for it wakes the listener
+  // The phone's push token, permitted or not, null if unavailable, made from a given device token since asking for it wakes the listener
   const readToken = async (devicePushToken?: DevicePushToken): Promise<string | null> => {
     try {
       return (await getExpoPushTokenAsync({ projectId: projectId() ?? undefined, devicePushToken })).data;
